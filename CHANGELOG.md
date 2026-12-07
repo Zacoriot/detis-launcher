@@ -2,6 +2,14 @@
 
 Newest first. Downloads are on the [releases page](https://github.com/Zacoriot/detis-launcher/releases).
 
+## 1.2.0 (2026-12-07)
+
+### Templates
+- **Blank now includes the primitive shapes**: cube, cone, cylinder, plane, pyramid and sphere meshes, their materials and textures, and the cube/cylinder/plane/pyramid prefabs. That's about 2 MB, so a Blank project is still about 25 MB. The 54 MB water-plane mesh stays Minimal-only.
+
+### Fixes
+- New Blank and Minimal scenes keep the engine's own `next_entity_id` instead of resetting it to 1. The editor's spectator camera takes ID 1 on load, so the first entity you added could get a clashing ID.
+
 ## 1.1.0 (2026-12-07)
 
 ### Templates

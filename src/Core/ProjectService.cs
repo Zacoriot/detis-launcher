@@ -256,9 +256,9 @@ public static class ProjectService
     }
 
     /// <summary>
-    /// Fully empty project: the standard content folders, freshly written config with no game
-    /// modules, fonts or sample bindings, plus only the files the engine and editor rely on
-    /// (Lua API stubs and the editor's new-script templates). No assets of any kind.
+    /// Empty project: the standard content folders, freshly written config with no game
+    /// modules, fonts or sample bindings, the primitive shapes, and the files the engine and
+    /// editor rely on (window icon, Lua API stubs, new-script templates). No other assets.
     /// </summary>
     static void WriteBlankContent(string src, string dst, string title, string scene)
     {
@@ -267,6 +267,13 @@ public static class ProjectService
         // templates the editor uses when you create a new script.
         CopyDir(System.IO.Path.Combine(src, "stubs"), System.IO.Path.Combine(dst, "stubs"), _ => true);
         CopyDir(System.IO.Path.Combine(src, "scripts", "_templates"), System.IO.Path.Combine(dst, "scripts", "_templates"), _ => true);
+        // Basic shapes (cube, cone, cylinder, plane, pyramid, sphere) with their materials,
+        // textures and prefabs, so there is something to block out a level with.
+        // water_plane.glb lives in the same folder but is a 54 MB water surface, not a basic shape.
+        foreach (var kind in new[] { "meshes", "materials", "textures", "entities" })
+            CopyDir(System.IO.Path.Combine(src, kind, "primitive"), System.IO.Path.Combine(dst, kind, "primitive"),
+                rel => !rel.Equals("water_plane.glb", StringComparison.OrdinalIgnoreCase)
+                       && !rel.Contains(".bak", StringComparison.OrdinalIgnoreCase));
         // The engine always loads a window icon from here and warns if it's missing.
         var icon = System.IO.Path.Combine(src, "graphics", "game_icon.png");
         if (File.Exists(icon)) File.Copy(icon, System.IO.Path.Combine(dst, "graphics", "game_icon.png"), true);
@@ -354,7 +361,9 @@ public static class ProjectService
             ? (JsonNode.Parse(File.ReadAllText(template)) as JsonObject ?? new JsonObject())
             : new JsonObject();
         world["entities"] = new JsonArray();
-        world["next_entity_id"] = 1;
+        // Keep the template's next_entity_id. The editor's spectator camera takes ID 1 on load,
+        // so resetting the counter to 1 would hand the first new entity a clashing ID.
+        if (world["next_entity_id"] is null) world["next_entity_id"] = 100;
         world["name"] = string.IsNullOrWhiteSpace(displayName) ? "Main" : displayName;
         world["editor_camera_position"] = new JsonArray(0.0, 3.0, -8.0);
         world["editor_camera_rotation"] = new JsonArray(-15.0, 0.0, 0.0);

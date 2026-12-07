@@ -43,7 +43,7 @@
                 <StackPanel>
                   <TextBlock Text="Blank" FontSize="15" FontWeight="SemiBold"/>
                   <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
-                             Text="Completely empty. An empty scene and only the config the engine needs. No assets, modules or scripts."/>
+                             Text="An empty scene, the config the engine needs and the primitive shapes. No other assets, modules or scripts."/>
                 </StackPanel>
               </DockPanel>
             </RadioButton>
@@ -53,7 +53,7 @@
                 <StackPanel>
                   <TextBlock Text="Minimal" FontSize="15" FontWeight="SemiBold"/>
                   <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
-                             Text="Empty scene plus the engine's generic content: primitives, lights, system entities, shaders, camera effects."/>
+                             Text="Blank plus the engine's other generic content: lights, trigger/water/sound zones, fonts, shaders, camera effects."/>
                 </StackPanel>
               </DockPanel>
             </RadioButton>

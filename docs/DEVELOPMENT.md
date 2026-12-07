@@ -33,20 +33,21 @@ src/
 
 **Per-project engine copy.** Junctions or a shared install would break the relative-path layout and the per-project version pin, so projects get real copies of `bin` and `engine`. Switching versions overwrites those two folders and skips `bin\log.txt` and `engine\config\imgui.ini`.
 
-**Blank template** (`WriteBlankContent`). Writes fresh config files rather than copying the install's, so no sample modules, fonts, input bindings or surface types come along. From the install it copies only what the engine or editor relies on:
+**Blank template** (`WriteBlankContent`). Writes fresh config files rather than copying the install's, so no sample modules, fonts, input bindings or surface types come along. From the install it copies only:
 
 - `graphics/game_icon.png`: the engine always loads a window icon from here and logs a warning if it's missing;
 - `stubs/`: Lua API stubs for script autocompletion;
-- `scripts/_templates/`: what the editor uses for "new script".
+- `scripts/_templates/`: what the editor uses for "new script";
+- the `primitive` folders of `meshes`, `materials`, `textures` and `entities` (~2 MB of basic shapes for blocking out). It skips `water_plane.glb` (a 54 MB water surface that happens to live in `meshes/primitive`) and any `*.bak*` files.
 
-It then creates the install's top-level `content` folders empty. Tested on 1.0.0-beta7: boots into the editor with no warnings.
+It then creates the install's other top-level `content` folders empty. Tested on 1.0.0-beta7: the empty scene boots with no warnings, and a world placing the stock cube prefab loads with every mesh, material and texture found.
 
 **Minimal template** (`MinimalContentFilter`). Built from the selected install's own `content` at creation time, so new engine releases need no launcher update. It:
 
 - skips any `demo_content` or `_dev` folder, `content\worlds\*`, and the demo-only files listed in `MinimalContentFilter`;
 - keeps the one demo file the generic camera-effects module needs (`graphics\demo_content\vignette.png`);
 - writes `modules.ini` with just `CameraEffectsModule` (`WriteMinimalModules`);
-- builds the empty world from the install's `content\worlds\default.world`: every render, sky and fog setting is kept, `entities` is emptied and `next_entity_id` reset.
+- builds the empty world from the install's `content\worlds\default.world`: every render, sky and fog setting is kept, `entities` is emptied. `next_entity_id` is kept as-is (100 if the template lacks it), not reset to 1: the editor's spectator camera takes ID 1 on load, so a reset counter would hand the first new entity a clashing ID.
 
 If a future Detis release adds demo files outside `demo_content`, add them to `MinimalContentFilter`.
 

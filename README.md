@@ -19,8 +19,8 @@
 
   | Template | You get | Size |
   | --- | --- | --- |
-  | **Blank** | Completely empty: an empty scene and only the config files the engine needs. No assets, modules or sample scripts. | ~25 MB |
-  | **Minimal** | An empty scene plus the engine's generic content (primitives, lights, system entities, shaders, camera effects). No demo assets. | ~80 MB |
+  | **Blank** | An empty scene, only the config files the engine needs, and the primitive shapes (cube, cone, cylinder, plane, pyramid, sphere). No other assets, modules or sample scripts. | ~25 MB |
+  | **Minimal** | Blank plus the rest of the engine's generic content (lights, trigger/water/sound-zone entities, fonts, shaders, camera effects). No demo assets. | ~80 MB |
   | **Full sample** | The engine's complete `content` folder, demo game included. | ~340 MB |
 
   Sizes include the project's own copy of the engine (~24 MB). Details: [choosing a template](docs/USER_GUIDE.md#creating-a-project).

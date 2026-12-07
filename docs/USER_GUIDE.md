@@ -44,14 +44,14 @@ Click **New project**.
 
 | Template | What you get |
 | --- | --- |
-| **Blank** | Completely empty. An empty starting scene and freshly written config: no modules, no game fonts, only the engine's own key bindings (pause, editor toggle, script reload, performance overlay). Beyond config it holds only what the engine and editor need: the window icon (`graphics/game_icon.png`), the Lua API stubs (`stubs/`) and the editor's new-script templates (`scripts/_templates/`). No meshes, materials, entities, fonts, sounds or scripts. The standard `content` folders are created empty. |
-| **Minimal** | An empty starting scene plus the engine's generic content: primitive meshes and materials, light and system entities, fonts, shaders, camera-effect scripts and the camera-effects module. Leaves out every `demo_content` folder and the demo-only modules (main menu, game module, menu music). |
+| **Blank** | An empty starting scene and freshly written config: no modules, no game fonts, only the engine's own key bindings (pause, editor toggle, script reload, performance overlay). Content-wise it has the **primitive shapes**: cube, cone, cylinder, plane, pyramid and sphere meshes, their materials and textures, and the cube/cylinder/plane/pyramid prefabs (~2 MB). It also has the few files the engine and editor need: the window icon (`graphics/game_icon.png`), the Lua API stubs (`stubs/`) and the editor's new-script templates (`scripts/_templates/`). No lights, system entities, fonts, sounds, shaders or scripts. |
+| **Minimal** | Blank plus the rest of the engine's generic content: light and system entities (trigger, water zone, sound zone, static collision box), the water-plane mesh, fonts, shaders, camera-effect scripts and the camera-effects module. Leaves out every `demo_content` folder and the demo-only modules (main menu, game module, menu music). |
 | **Full sample** | The engine's whole `content` folder, demo assets and modules included, with its own sample start world. Good for learning from the samples. |
 
 **Which one?**
 
-- **Blank**: you want to build everything yourself and add only what you use.
-- **Minimal**: you want an empty scene but would like the stock primitives, lights, trigger/water/sound-zone entities and camera effects ready to drag in.
+- **Blank**: you want to build everything yourself, with basic shapes on hand for blocking out.
+- **Minimal**: you'd also like the stock lights, trigger/water/sound-zone entities and camera effects ready to drag in.
 - **Full sample**: you want to study or take apart the demo game.
 
 You can always copy files from an engine install's `content` folder into a Blank project later.
@@ -70,11 +70,15 @@ My Game\
    │  ├─ game_input_bindings.ini ← engine keys only
    │  └─ surface_types.ini       ← empty
    ├─ graphics\game_icon.png     ← window icon the engine always loads
+   ├─ meshes\primitive\          ← cube, cone, cylinder, plane, pyramid, sphere
+   ├─ materials\primitive\       ← grey, colours, triplanar, untextured…
+   ├─ textures\primitive\        ← the textures those materials use
+   ├─ entities\primitive\        ← cube, cylinder, plane, pyramid prefabs
    ├─ scripts\_templates\        ← used by the editor's "new script"
    ├─ stubs\game_stubs.lua       ← Lua API stubs for autocompletion
    ├─ worlds\main.world          ← the empty starting scene
-   └─ animations\ entities\ flipbooks\ fonts\ materials\ meshes\
-      music\ shaders\ skeletal_meshes\ sounds\ textures\   ← empty
+   └─ animations\ flipbooks\ fonts\ music\ shaders\
+      skeletal_meshes\ sounds\   ← empty
 ```
 
 The starting scene has no entities. It keeps the engine's default sky, sun, fog and post-processing settings, so it isn't pitch black when you open it.
