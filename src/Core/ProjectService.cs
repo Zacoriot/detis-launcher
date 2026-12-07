@@ -6,7 +6,12 @@ using System.Text.Json.Nodes;
 
 namespace DetisLauncher.Core;
 
-public enum ProjectTemplate { Blank, DemoContent }
+/// <summary>
+/// Blank: fully empty, only the config files the engine and editor need.
+/// Minimal: empty scene plus the engine's generic content (primitives, lights, shaders, camera effects).
+/// DemoContent: the install's whole content folder.
+/// </summary>
+public enum ProjectTemplate { Blank, Minimal, DemoContent }
 
 public sealed class ProjectInfo
 {
@@ -182,44 +187,42 @@ public static class ProjectService
                 progress?.Report("Copying engine binaries…");
                 CopyEngineFiles(engine.Path, folder);
 
-                progress?.Report(template == ProjectTemplate.Blank ? "Copying core content…" : "Copying content (with demo assets)…");
                 var src = System.IO.Path.Combine(engine.Path, "content");
                 var dst = System.IO.Path.Combine(folder, "content");
-                if (template == ProjectTemplate.Blank)
-                {
-                    CopyDir(src, dst, BlankContentFilter(src));
-                    // Keep the standard folder layout even where only demo files lived.
-                    foreach (var d in Directory.EnumerateDirectories(src))
-                    {
-                        var n = System.IO.Path.GetFileName(d);
-                        if (!n.Equals("_dev", StringComparison.OrdinalIgnoreCase))
-                            Directory.CreateDirectory(System.IO.Path.Combine(dst, n));
-                    }
-                }
-                else
-                    CopyDir(src, dst, _ => true);
-
-                progress?.Report("Writing scene and config…");
                 var scene = SafeSceneName(sceneName);
-                if (template == ProjectTemplate.Blank)
+                var gameIni = System.IO.Path.Combine(dst, "config", "default_game.ini");
+                switch (template)
                 {
-                    WriteEmptyWorld(engine.Path, folder, scene, sceneName.Trim());
-                    WriteBlankModules(folder);
-                    var ini = System.IO.Path.Combine(folder, "content", "config", "default_game.ini");
-                    IniSet(ini, "Core", "default_world", $"../content/worlds/{scene}.world");
-                    IniSet(ini, "Core", "title", name.Trim());
-                }
-                else
-                {
-                    IniSet(System.IO.Path.Combine(folder, "content", "config", "default_game.ini"), "Core", "title", name.Trim());
+                    case ProjectTemplate.Blank:
+                        progress?.Report("Writing empty project…");
+                        WriteBlankContent(src, dst, name.Trim(), scene);
+                        WriteEmptyWorld(engine.Path, folder, scene, sceneName.Trim());
+                        break;
+
+                    case ProjectTemplate.Minimal:
+                        progress?.Report("Copying core content…");
+                        CopyDir(src, dst, MinimalContentFilter(src));
+                        CreateStandardFolders(src, dst);
+                        progress?.Report("Writing scene and config…");
+                        WriteEmptyWorld(engine.Path, folder, scene, sceneName.Trim());
+                        WriteMinimalModules(folder);
+                        IniSet(gameIni, "Core", "default_world", $"../content/worlds/{scene}.world");
+                        IniSet(gameIni, "Core", "title", name.Trim());
+                        break;
+
+                    default:
+                        progress?.Report("Copying content (with demo assets)…");
+                        CopyDir(src, dst, _ => true);
+                        IniSet(gameIni, "Core", "title", name.Trim());
+                        break;
                 }
 
                 SaveInfo(folder, new ProjectInfo
                 {
                     Name = name.Trim(),
                     EngineVersion = engine.Version,
-                    Template = template == ProjectTemplate.Blank ? "blank" : "demo",
-                    StartScene = template == ProjectTemplate.Blank ? $"content/worlds/{scene}.world" : "",
+                    Template = template switch { ProjectTemplate.Blank => "blank", ProjectTemplate.Minimal => "minimal", _ => "demo" },
+                    StartScene = template == ProjectTemplate.DemoContent ? "" : $"content/worlds/{scene}.world",
                     CreatedUtc = DateTime.UtcNow,
                 });
             });
@@ -252,8 +255,70 @@ public static class ProjectService
         }
     }
 
+    /// <summary>
+    /// Fully empty project: the standard content folders, freshly written config with no game
+    /// modules, fonts or sample bindings, plus only the files the engine and editor rely on
+    /// (Lua API stubs and the editor's new-script templates). No assets of any kind.
+    /// </summary>
+    static void WriteBlankContent(string src, string dst, string title, string scene)
+    {
+        CreateStandardFolders(src, dst);
+        // Needed by tooling, not game content: API stubs for script autocompletion and the
+        // templates the editor uses when you create a new script.
+        CopyDir(System.IO.Path.Combine(src, "stubs"), System.IO.Path.Combine(dst, "stubs"), _ => true);
+        CopyDir(System.IO.Path.Combine(src, "scripts", "_templates"), System.IO.Path.Combine(dst, "scripts", "_templates"), _ => true);
+        // The engine always loads a window icon from here and warns if it's missing.
+        var icon = System.IO.Path.Combine(src, "graphics", "game_icon.png");
+        if (File.Exists(icon)) File.Copy(icon, System.IO.Path.Combine(dst, "graphics", "game_icon.png"), true);
+
+        var cfg = System.IO.Path.Combine(dst, "config");
+        Directory.CreateDirectory(cfg);
+        void Write(string file, params string[] lines) =>
+            File.WriteAllText(System.IO.Path.Combine(cfg, file), string.Join("\r\n", lines) + "\r\n", new UTF8Encoding(false));
+
+        Write("default_game.ini",
+            "[Core]",
+            $"default_world = ../content/worlds/{scene}.world",
+            "dev_mode = true",
+            "editor_active_on_startup = true",
+            $"title = {title}",
+            "icon = ../content/graphics/game_icon.png");
+        Write("modules.ini",
+            "; Game modules. Add a [Module.<name>] section per Lua module, e.g.",
+            "; [Module.game_module]",
+            "; script = ../content/scripts/modules/game_module.lua",
+            "; priority = 0");
+        Write("fonts.ini",
+            "; Game fonts. Merged over ../engine/config/fonts.ini at GUIManager startup.",
+            "; [Font.<id>]",
+            "; path         = ../content/fonts/<font>.ttf",
+            "; size         = 24",
+            "; glyph_ranges = default");
+        Write("game_input_bindings.ini",
+            "[KeyBindings]",
+            "game_pause = Escape",
+            "toggle_performance_metrics = Shift+=",
+            "reload_running_scripts = Shift+R",
+            "toggle_editor_mode = Ctrl+P",
+            "",
+            "[MouseButtonBindings]");
+        Write("surface_types.ini", "; Physics surface types, one [section] per type, e.g. [stone]");
+    }
+
+    /// <summary>The install's top-level content folders, created empty.</summary>
+    static void CreateStandardFolders(string src, string dst)
+    {
+        foreach (var d in Directory.EnumerateDirectories(src))
+        {
+            var n = System.IO.Path.GetFileName(d);
+            if (!n.Equals("_dev", StringComparison.OrdinalIgnoreCase))
+                Directory.CreateDirectory(System.IO.Path.Combine(dst, n));
+        }
+        Directory.CreateDirectory(System.IO.Path.Combine(dst, "worlds"));
+    }
+
     /// <summary>Everything except demo/dev content, the shipped worlds and the demo game modules.</summary>
-    static Func<string, bool> BlankContentFilter(string contentRoot)
+    static Func<string, bool> MinimalContentFilter(string contentRoot)
     {
         var demoModules = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -297,7 +362,7 @@ public static class ProjectService
         File.WriteAllText(System.IO.Path.Combine(worldsDir, scene + ".world"), text, new UTF8Encoding(false));
     }
 
-    static void WriteBlankModules(string projectPath)
+    static void WriteMinimalModules(string projectPath)
     {
         var path = System.IO.Path.Combine(projectPath, "content", "config", "modules.ini");
         File.WriteAllText(path,

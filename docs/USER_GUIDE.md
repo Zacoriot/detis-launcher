@@ -44,17 +44,18 @@ Click **New project**.
 
 | Template | What you get |
 | --- | --- |
-| **Blank** | An empty starting scene and the engine's core content: primitive meshes and materials, light and system entities, fonts, shaders, camera-effect scripts and script templates. Leaves out every `demo_content` folder and the demo-only modules (main menu, game module, menu music). |
+| **Blank** | Completely empty. An empty starting scene and freshly written config: no modules, no game fonts, only the engine's own key bindings (pause, editor toggle, script reload, performance overlay). Beyond config it holds only what the engine and editor need: the window icon (`graphics/game_icon.png`), the Lua API stubs (`stubs/`) and the editor's new-script templates (`scripts/_templates/`). No meshes, materials, entities, fonts, sounds or scripts. The standard `content` folders are created empty. |
+| **Minimal** | An empty starting scene plus the engine's generic content: primitive meshes and materials, light and system entities, fonts, shaders, camera-effect scripts and the camera-effects module. Leaves out every `demo_content` folder and the demo-only modules (main menu, game module, menu music). |
 | **Full sample content** | The engine's whole `content` folder, demo assets included. Good for learning from the samples. Much larger. |
 
 **Step 2: name and location**
 
 - **Project name** becomes the folder name and the game window title. The engine also keeps per-game settings under `Documents\My Games\<title>`, so each project gets its own.
 - **Location** is the parent folder. It defaults to `Documents\Detis Projects` and then remembers your last choice.
-- **Starting scene** (Blank only) names the world file, e.g. `Main` → `content\worlds\main.world`. That world becomes `default_world` in `content\config\default_game.ini`.
+- **Starting scene** (Blank and Minimal) names the world file, e.g. `Main` → `content\worlds\main.world`. That world becomes `default_world` in `content\config\default_game.ini`.
 - **Open in the editor when done** launches the editor once the copy finishes.
 
-A Blank project is about 80 MB. Every project carries its own `bin` and `engine` (see [How projects work](../README.md#how-projects-work)).
+Sizes: Blank about 25 MB (nearly all of it `bin` and `engine`), Minimal about 80 MB, Full sample about 340 MB. Every project carries its own `bin` and `engine` (see [How projects work](../README.md#how-projects-work)).
 
 ## Managing projects
 

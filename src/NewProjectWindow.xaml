@@ -36,20 +36,36 @@
       <ScrollViewer x:Name="Step1" VerticalScrollBarVisibility="Auto">
         <StackPanel>
           <TextBlock Text="TEMPLATE" Style="{StaticResource Label}"/>
-          <UniformGrid Columns="2" Margin="0,0,0,22">
-            <RadioButton x:Name="TplBlank" Style="{StaticResource Card}" GroupName="tpl" IsChecked="True" Margin="0,0,6,0">
-              <StackPanel>
-                <TextBlock Text="Blank" FontSize="15" FontWeight="SemiBold"/>
-                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
-                           Text="An empty scene with the core engine content: primitives, lights, system entities, shaders and script templates. No demo assets."/>
-              </StackPanel>
+          <UniformGrid Columns="3" Margin="0,0,0,22">
+            <RadioButton x:Name="TplBlank" Style="{StaticResource Card}" GroupName="tpl" IsChecked="True" Margin="0,0,4,0" Checked="Template_Checked">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="~25 MB" FontSize="11" Foreground="{StaticResource Accent}" Margin="0,8,0,0"/>
+                <StackPanel>
+                  <TextBlock Text="Blank" FontSize="15" FontWeight="SemiBold"/>
+                  <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                             Text="Completely empty. An empty scene and only the config the engine needs. No assets, modules or scripts."/>
+                </StackPanel>
+              </DockPanel>
             </RadioButton>
-            <RadioButton x:Name="TplDemo" Style="{StaticResource Card}" GroupName="tpl" Margin="6,0,0,0">
-              <StackPanel>
-                <TextBlock Text="Full sample content" FontSize="15" FontWeight="SemiBold"/>
-                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
-                           Text="A copy of the engine's complete content folder, including the demo assets and modules. Much larger."/>
-              </StackPanel>
+            <RadioButton x:Name="TplMinimal" Style="{StaticResource Card}" GroupName="tpl" Margin="4,0,4,0" Checked="Template_Checked">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="~80 MB" FontSize="11" Foreground="{StaticResource Accent}" Margin="0,8,0,0"/>
+                <StackPanel>
+                  <TextBlock Text="Minimal" FontSize="15" FontWeight="SemiBold"/>
+                  <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                             Text="Empty scene plus the engine's generic content: primitives, lights, system entities, shaders, camera effects."/>
+                </StackPanel>
+              </DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="TplDemo" Style="{StaticResource Card}" GroupName="tpl" Margin="4,0,0,0" Checked="Template_Checked">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="~340 MB" FontSize="11" Foreground="{StaticResource Accent}" Margin="0,8,0,0"/>
+                <StackPanel>
+                  <TextBlock Text="Full sample" FontSize="15" FontWeight="SemiBold"/>
+                  <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                             Text="The engine's whole content folder, with the demo assets and modules. Good for learning."/>
+                </StackPanel>
+              </DockPanel>
             </RadioButton>
           </UniformGrid>
 

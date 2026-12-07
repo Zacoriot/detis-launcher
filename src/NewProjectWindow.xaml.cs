@@ -56,7 +56,12 @@ public partial class NewProjectWindow : Window
     }
 
     EngineInstall SelectedEngine => _engineCards.First(c => c.rb.IsChecked == true).e;
-    bool Blank => TplBlank.IsChecked == true;
+    ProjectTemplate SelectedTemplate =>
+        TplBlank.IsChecked == true ? ProjectTemplate.Blank :
+        TplMinimal.IsChecked == true ? ProjectTemplate.Minimal : ProjectTemplate.DemoContent;
+    bool HasScene => SelectedTemplate != ProjectTemplate.DemoContent;
+
+    void Template_Checked(object sender, RoutedEventArgs e) { if (IsLoaded) Validate(); }
 
     void ShowStep(int step)
     {
@@ -74,7 +79,7 @@ public partial class NewProjectWindow : Window
 
         if (step == 2)
         {
-            ScenePanel.Visibility = Blank ? Visibility.Visible : Visibility.Collapsed;
+            ScenePanel.Visibility = HasScene ? Visibility.Visible : Visibility.Collapsed;
             Validate();
             NameBox.Focus();
             NameBox.SelectAll();
@@ -90,7 +95,7 @@ public partial class NewProjectWindow : Window
         if (name.Length == 0 || ProjectService.SafeFolderName(name).Length == 0) err = "Enter a project name.";
         else if (LocationBox.Text.Trim().Length == 0 || !Path.IsPathRooted(LocationBox.Text.Trim())) err = "Choose a full folder path for the location.";
         else if (ProjectService.CheckNewProjectFolder(TargetPath) is { } problem) err = problem;
-        else if (Blank && SceneBox.Text.Trim().Length == 0) err = "Enter a name for the starting scene.";
+        else if (HasScene && SceneBox.Text.Trim().Length == 0) err = "Enter a name for the starting scene.";
 
         ErrorText.Text = err ?? "";
         if (SummaryText != null && err == null)
@@ -99,7 +104,12 @@ public partial class NewProjectWindow : Window
             SummaryText.Text =
                 $"Folder:  {TargetPath}\n" +
                 $"Engine:  {SelectedEngine.Version}\n" +
-                (Blank ? $"Template:  Blank, starting in content/worlds/{scene}.world" : "Template:  Full sample content");
+                (SelectedTemplate switch
+                {
+                    ProjectTemplate.Blank => $"Template:  Blank (empty), starting in content/worlds/{scene}.world",
+                    ProjectTemplate.Minimal => $"Template:  Minimal, starting in content/worlds/{scene}.world",
+                    _ => "Template:  Full sample content",
+                });
         }
         else if (SummaryText != null) SummaryText.Text = "—";
         if (_step == 2) NextBtn.IsEnabled = err == null;
@@ -136,7 +146,7 @@ public partial class NewProjectWindow : Window
             Directory.CreateDirectory(location);
             var progress = new Progress<string>(s => WorkingText.Text = s);
             CreatedPath = await ProjectService.CreateAsync(name, location, engine,
-                Blank ? ProjectTemplate.Blank : ProjectTemplate.DemoContent, SceneBox.Text, progress);
+                SelectedTemplate, SceneBox.Text, progress);
             OpenAfterCreate = OpenAfter.IsChecked == true;
             _settings.LastEngineVersion = engine.Version;
             _settings.DefaultProjectsDir = location;

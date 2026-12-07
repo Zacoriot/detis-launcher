@@ -33,14 +33,22 @@ src/
 
 **Per-project engine copy.** Junctions or a shared install would break the relative-path layout and the per-project version pin, so projects get real copies of `bin` and `engine`. Switching versions overwrites those two folders and skips `bin\log.txt` and `engine\config\imgui.ini`.
 
-**Blank template.** Built from the selected install's own `content` at creation time, so new engine releases need no launcher update. It:
+**Blank template** (`WriteBlankContent`). Writes fresh config files rather than copying the install's, so no sample modules, fonts, input bindings or surface types come along. From the install it copies only what the engine or editor relies on:
 
-- skips any `demo_content` or `_dev` folder, `content\worlds\*`, and the demo-only files listed in `BlankContentFilter`;
+- `graphics/game_icon.png`: the engine always loads a window icon from here and logs a warning if it's missing;
+- `stubs/`: Lua API stubs for script autocompletion;
+- `scripts/_templates/`: what the editor uses for "new script".
+
+It then creates the install's top-level `content` folders empty. Tested on 1.0.0-beta7: boots into the editor with no warnings.
+
+**Minimal template** (`MinimalContentFilter`). Built from the selected install's own `content` at creation time, so new engine releases need no launcher update. It:
+
+- skips any `demo_content` or `_dev` folder, `content\worlds\*`, and the demo-only files listed in `MinimalContentFilter`;
 - keeps the one demo file the generic camera-effects module needs (`graphics\demo_content\vignette.png`);
-- writes `modules.ini` with just `CameraEffectsModule`;
+- writes `modules.ini` with just `CameraEffectsModule` (`WriteMinimalModules`);
 - builds the empty world from the install's `content\worlds\default.world`: every render, sky and fog setting is kept, `entities` is emptied and `next_entity_id` reset.
 
-If a future Detis release adds demo files outside `demo_content`, add them to `BlankContentFilter`.
+If a future Detis release adds demo files outside `demo_content`, add them to `MinimalContentFilter`.
 
 **INI edits.** Shipped `.ini` files use `\r\r\n` line endings. `IniSet` normalises them before editing, or every line would gain a blank line.
 

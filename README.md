@@ -5,7 +5,7 @@
 <h1 align="center">Detis Launcher</h1>
 
 <p align="center">
-  A small Windows launcher for the <b>Detis Engine</b>: detect installed engine versions, create blank projects from a short wizard, and open, rename, duplicate, upgrade or delete your projects from one place.
+  A small Windows launcher for the <b>Detis Engine</b>: detect installed engine versions, create blank, minimal or full-sample projects from a short wizard, and open, rename, duplicate, upgrade or delete your projects from one place.
 </p>
 
 > **Unofficial community tool.** Not made by, affiliated with, or endorsed by Detis Softworks. This repository contains **no Detis Engine files**: you need your own licensed copy of the engine, and its use stays governed by the Detis EULA.
@@ -16,7 +16,8 @@
 
 - **Engine version detection.** Drop an unzipped Detis release (a folder with `bin`, `engine` and `content`) into your engines folder and the launcher finds it. The version comes from `engine/version.txt`. Double-nested zip folders (`detis-x/detis-x/…`) are found too.
 - **New project wizard.** Two steps: pick a template and engine version, then a name, location and starting scene.
-  - **Blank**: an empty scene plus the engine's core content (primitives, lights, system entities, shaders, script templates). No demo assets.
+  - **Blank**: completely empty. An empty scene and only the config files the engine needs. No assets, modules or sample scripts.
+  - **Minimal**: an empty scene plus the engine's generic content (primitives, lights, system entities, shaders, camera effects). No demo assets.
   - **Full sample content**: the engine's complete `content` folder, demo assets included.
 - **Project management.** Open in the editor, run the game without the editor, show in Explorer, rename, duplicate, change engine version, remove from list, delete (to the Recycle Bin), and locate a project that moved.
 - **Windows Search.** On every start the launcher makes sure it has a Start menu entry, so typing **"Detis"** in Windows Search finds it. A desktop shortcut is one click away in Settings.
@@ -56,7 +57,7 @@ My Game\
 └─ content\             ← your game: worlds, scripts, assets
 ```
 
-This is what fixes a project to its engine version. **Change engine version** replaces `bin` and `engine` with another install's copy and never touches `content`, which is the same update method the Detis README describes. A blank project is about 80 MB.
+This is what fixes a project to its engine version. **Change engine version** replaces `bin` and `engine` with another install's copy and never touches `content`, which is the same update method the Detis README describes. A Blank project is about 25 MB (almost all of it the engine itself), Minimal about 80 MB, Full sample about 340 MB.
 
 The full guide is in **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
 
