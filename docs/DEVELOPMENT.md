@@ -56,6 +56,21 @@ If a future Detis release adds demo files outside `demo_content`, add them to `M
 
 **Destructive operations** all go through `ProjectService.AssertIsProjectFolder`, and new folders go through `CheckNewProjectFolder`. Keep it that way for any new feature that deletes or overwrites.
 
+## Adding a template
+
+1. Add a value to `ProjectTemplate` in `Core/ProjectService.cs`.
+2. Handle it in the `switch` inside `ProjectService.CreateAsync`, and give it a `template` string for `detis_project.json`.
+3. Add a card in `NewProjectWindow.xaml` (the `UniformGrid` under TEMPLATE) and map it in `NewProjectWindow.SelectedTemplate`. Set `HasScene` if it writes its own start world.
+4. Boot-test a project made from it: run `bin\detis_engine.exe` with `bin` as the working directory and check `bin\log.txt` for `[WARNING]` and `[ERROR]` lines.
+5. Update the template tables in `README.md` and `docs/USER_GUIDE.md`, plus `CHANGELOG.md`.
+
+## Releasing
+
+1. Bump `<Version>` in `src/DetisLauncher.csproj`.
+2. Add a section to `CHANGELOG.md`.
+3. Run `src/publish.ps1`, commit and push.
+4. `gh release create vX.Y.Z DetisLauncher.exe --title "Detis Launcher X.Y.Z" --notes "…"`
+
 ## Publishing gotcha
 
 Don't `dotnet publish -o` into a folder that **contains** `src/`, such as the repo root. The SDK adds the publish dir to the default item excludes, which silently drops every XAML page from the build, and the app then crashes with `Cannot locate resource 'mainwindow.xaml'`. `publish.ps1` publishes to `%TEMP%` and copies the exe out.

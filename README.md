@@ -16,9 +16,14 @@
 
 - **Engine version detection.** Drop an unzipped Detis release (a folder with `bin`, `engine` and `content`) into your engines folder and the launcher finds it. The version comes from `engine/version.txt`. Double-nested zip folders (`detis-x/detis-x/…`) are found too.
 - **New project wizard.** Two steps: pick a template and engine version, then a name, location and starting scene.
-  - **Blank**: completely empty. An empty scene and only the config files the engine needs. No assets, modules or sample scripts.
-  - **Minimal**: an empty scene plus the engine's generic content (primitives, lights, system entities, shaders, camera effects). No demo assets.
-  - **Full sample content**: the engine's complete `content` folder, demo assets included.
+
+  | Template | You get | Size |
+  | --- | --- | --- |
+  | **Blank** | Completely empty: an empty scene and only the config files the engine needs. No assets, modules or sample scripts. | ~25 MB |
+  | **Minimal** | An empty scene plus the engine's generic content (primitives, lights, system entities, shaders, camera effects). No demo assets. | ~80 MB |
+  | **Full sample** | The engine's complete `content` folder, demo game included. | ~340 MB |
+
+  Sizes include the project's own copy of the engine (~24 MB). Details: [choosing a template](docs/USER_GUIDE.md#creating-a-project).
 - **Project management.** Open in the editor, run the game without the editor, show in Explorer, rename, duplicate, change engine version, remove from list, delete (to the Recycle Bin), and locate a project that moved.
 - **Windows Search.** On every start the launcher makes sure it has a Start menu entry, so typing **"Detis"** in Windows Search finds it. A desktop shortcut is one click away in Settings.
 - **Works on any machine.** Nothing is hard-coded to a drive or user. See [Moving between computers](docs/USER_GUIDE.md#moving-between-computers).
@@ -57,9 +62,9 @@ My Game\
 └─ content\             ← your game: worlds, scripts, assets
 ```
 
-This is what fixes a project to its engine version. **Change engine version** replaces `bin` and `engine` with another install's copy and never touches `content`, which is the same update method the Detis README describes. A Blank project is about 25 MB (almost all of it the engine itself), Minimal about 80 MB, Full sample about 340 MB.
+This is what fixes a project to its engine version. **Change engine version** replaces `bin` and `engine` with another install's copy and never touches `content`, which is the same update method the Detis README describes. That copy is why even a Blank project is about 25 MB.
 
-The full guide is in **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
+The full guide is in **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**. What changed in each version is in **[CHANGELOG.md](CHANGELOG.md)**.
 
 ## Building
 
