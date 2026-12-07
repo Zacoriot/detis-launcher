@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DetisLauncher</AssemblyName>
+    <RootNamespace>DetisLauncher</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Product>Detis Launcher</Product>
+    <Version>1.0.0</Version>
+    <Authors>Isaac Brooks</Authors>
+    <Copyright>Copyright (c) 2026 Isaac Brooks. MIT License.</Copyright>
+    <RepositoryUrl>https://github.com/Zacoriot/detis-launcher</RepositoryUrl>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+</Project>

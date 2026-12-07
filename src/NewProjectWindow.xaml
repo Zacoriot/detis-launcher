@@ -1,0 +1,96 @@
+<Window x:Class="DetisLauncher.NewProjectWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New project" Width="640" Height="640" ResizeMode="NoResize"
+        Background="{StaticResource Panel}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI" UseLayoutRounding="True">
+  <DockPanel Margin="28,22,28,22">
+
+    <!-- Header + steps -->
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+      <TextBlock Text="New project" Style="{StaticResource H1}"/>
+      <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+        <Border x:Name="Step1Dot" Width="22" Height="22" CornerRadius="11" Background="{StaticResource Accent}">
+          <TextBlock Text="1" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock x:Name="Step1Label" Text="Template &amp; engine" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="13"/>
+        <Border Width="40" Height="1" Background="{StaticResource Line}" Margin="12,0" VerticalAlignment="Center"/>
+        <Border x:Name="Step2Dot" Width="22" Height="22" CornerRadius="11" Background="{StaticResource Raised}">
+          <TextBlock x:Name="Step2Num" Text="2" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock x:Name="Step2Label" Text="Name &amp; location" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource MutedFg}"/>
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Footer -->
+    <Grid DockPanel.Dock="Bottom" Margin="0,18,0,0">
+      <Button x:Name="CancelBtn" Content="Cancel" IsCancel="True" HorizontalAlignment="Left"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="BackBtn" Content="Back" Margin="0,0,8,0" Click="Back_Click" Visibility="Collapsed"/>
+        <Button x:Name="NextBtn" Content="Next" Style="{StaticResource Primary}" Click="Next_Click" MinWidth="110" IsDefault="True"/>
+      </StackPanel>
+    </Grid>
+
+    <Grid>
+      <!-- Step 1 -->
+      <ScrollViewer x:Name="Step1" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Text="TEMPLATE" Style="{StaticResource Label}"/>
+          <UniformGrid Columns="2" Margin="0,0,0,22">
+            <RadioButton x:Name="TplBlank" Style="{StaticResource Card}" GroupName="tpl" IsChecked="True" Margin="0,0,6,0">
+              <StackPanel>
+                <TextBlock Text="Blank" FontSize="15" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="An empty scene with the core engine content: primitives, lights, system entities, shaders and script templates. No demo assets."/>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="TplDemo" Style="{StaticResource Card}" GroupName="tpl" Margin="6,0,0,0">
+              <StackPanel>
+                <TextBlock Text="Full sample content" FontSize="15" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="A copy of the engine's complete content folder, including the demo assets and modules. Much larger."/>
+              </StackPanel>
+            </RadioButton>
+          </UniformGrid>
+
+          <TextBlock Text="ENGINE VERSION" Style="{StaticResource Label}"/>
+          <StackPanel x:Name="EngineCards"/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Step 2 -->
+      <StackPanel x:Name="Step2" Visibility="Collapsed">
+        <TextBlock Text="PROJECT NAME" Style="{StaticResource Label}"/>
+        <TextBox x:Name="NameBox" TextChanged="Inputs_Changed" Margin="0,0,0,18"/>
+
+        <TextBlock Text="LOCATION" Style="{StaticResource Label}"/>
+        <DockPanel Margin="0,0,0,18">
+          <Button DockPanel.Dock="Right" Content="Browse…" Margin="8,0,0,0" Click="Browse_Click"/>
+          <TextBox x:Name="LocationBox" TextChanged="Inputs_Changed"/>
+        </DockPanel>
+
+        <StackPanel x:Name="ScenePanel">
+          <TextBlock Text="STARTING SCENE" Style="{StaticResource Label}"/>
+          <TextBox x:Name="SceneBox" Text="Main" TextChanged="Inputs_Changed" Margin="0,0,0,18"/>
+        </StackPanel>
+
+        <Border Background="{StaticResource Bg}" CornerRadius="8" Padding="14,12" Margin="0,0,0,16">
+          <StackPanel>
+            <TextBlock Text="SUMMARY" Style="{StaticResource Label}"/>
+            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontSize="12.5" LineHeight="19"/>
+          </StackPanel>
+        </Border>
+
+        <CheckBox x:Name="OpenAfter" Content="Open in the editor when done" IsChecked="True"/>
+        <TextBlock x:Name="ErrorText" Foreground="{StaticResource Danger}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+      </StackPanel>
+
+      <!-- Creating -->
+      <StackPanel x:Name="Working" Visibility="Collapsed" VerticalAlignment="Center">
+        <TextBlock x:Name="WorkingText" Text="Creating project…" FontSize="15" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+        <ProgressBar IsIndeterminate="True" Height="4" Width="320" Foreground="{StaticResource Accent}"
+                     Background="{StaticResource Raised}" BorderThickness="0"/>
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</Window>
