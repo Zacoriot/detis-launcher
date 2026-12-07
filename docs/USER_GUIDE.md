@@ -62,6 +62,7 @@ You can always copy files from an engine install's `content` folder into a Blank
 My Game\
 ├─ detis_project.json
 ├─ bin\  engine\                 ← the engine version you picked
+├─ .vscode\settings.json         ← Lua autocompletion in VS Code
 └─ content\
    ├─ config\
    │  ├─ default_game.ini        ← start world, title, icon, dev mode
@@ -82,6 +83,20 @@ My Game\
 ```
 
 The starting scene has no entities. It keeps the engine's default sky, sun, fog and post-processing settings, so it isn't pitch black when you open it.
+
+**Scripting in VS Code.** Every new project (any template) gets `.vscode\settings.json`:
+
+```json
+{
+  "Lua.workspace.library": [
+    "${workspaceFolder}/engine/stubs",
+    "${workspaceFolder}/content/stubs"
+  ],
+  "Lua.workspace.checkThirdParty": false
+}
+```
+
+Open the project folder (not `content`) in VS Code with the [Lua extension](https://marketplace.visualstudio.com/items?itemName=sumneko.lua) and your scripts get autocompletion and hover docs for the engine API. `checkThirdParty` stops the extension asking to configure third-party libraries.
 
 Replace `graphics\game_icon.png` with your own icon whenever you like. Keep the file name, or change `icon` in `default_game.ini`.
 

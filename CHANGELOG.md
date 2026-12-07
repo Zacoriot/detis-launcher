@@ -2,6 +2,11 @@
 
 Newest first. Downloads are on the [releases page](https://github.com/Zacoriot/detis-launcher/releases).
 
+## 1.3.0 (2026-12-07)
+
+### Projects
+- Every new project (Blank, Minimal and Full sample) gets `.vscode/settings.json`, pointing the Lua language server at `engine/stubs` and `content/stubs`. Open the project folder in VS Code with the Lua extension for engine API autocompletion. Existing projects are unchanged; copy the file in by hand if you want it.
+
 ## 1.2.0 (2026-12-07)
 
 ### Templates

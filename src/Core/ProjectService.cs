@@ -186,6 +186,7 @@ public static class ProjectService
             {
                 progress?.Report("Copying engine binaries…");
                 CopyEngineFiles(engine.Path, folder);
+                WriteVsCodeSettings(folder);
 
                 var src = System.IO.Path.Combine(engine.Path, "content");
                 var dst = System.IO.Path.Combine(folder, "content");
@@ -253,6 +254,26 @@ public static class ProjectService
             var s = System.IO.Path.Combine(enginePath, d);
             if (Directory.Exists(s)) CopyDir(s, System.IO.Path.Combine(projectPath, d), _ => true);
         }
+    }
+
+    /// <summary>
+    /// .vscode/settings.json pointing the Lua language server at the engine and game API
+    /// stubs, so scripts get autocompletion when the project folder is opened in VS Code.
+    /// </summary>
+    static void WriteVsCodeSettings(string projectPath)
+    {
+        var dir = System.IO.Path.Combine(projectPath, ".vscode");
+        Directory.CreateDirectory(dir);
+        var json = string.Join("\r\n",
+            "{",
+            "  \"Lua.workspace.library\": [",
+            "    \"${workspaceFolder}/engine/stubs\",",
+            "    \"${workspaceFolder}/content/stubs\"",
+            "  ],",
+            "  \"Lua.workspace.checkThirdParty\": false",
+            "}",
+            "");
+        File.WriteAllText(System.IO.Path.Combine(dir, "settings.json"), json, new UTF8Encoding(false));
     }
 
     /// <summary>

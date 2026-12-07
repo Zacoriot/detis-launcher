@@ -59,10 +59,13 @@ My Game\
 ├─ detis_project.json   ← launcher metadata (name, engine version, template)
 ├─ bin\                 ← copied from the chosen engine version
 ├─ engine\              ← copied from the chosen engine version
+├─ .vscode\settings.json ← Lua autocompletion when opened in VS Code
 └─ content\             ← your game: worlds, scripts, assets
 ```
 
 This is what fixes a project to its engine version. **Change engine version** replaces `bin` and `engine` with another install's copy and never touches `content`, which is the same update method the Detis README describes. That copy is why even a Blank project is about 25 MB.
+
+Every new project also gets `.vscode\settings.json`, which points the Lua language server at the engine's and the game's API stubs (`engine\stubs`, `content\stubs`). Open the project folder in VS Code with the Lua extension and scripts get autocompletion.
 
 The full guide is in **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**. What changed in each version is in **[CHANGELOG.md](CHANGELOG.md)**.
 

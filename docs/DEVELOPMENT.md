@@ -33,6 +33,8 @@ src/
 
 **Per-project engine copy.** Junctions or a shared install would break the relative-path layout and the per-project version pin, so projects get real copies of `bin` and `engine`. Switching versions overwrites those two folders and skips `bin\log.txt` and `engine\config\imgui.ini`.
 
+**VS Code settings** (`WriteVsCodeSettings`). Every template writes `.vscode\settings.json` after the engine files are copied, adding `engine/stubs` and `content/stubs` to `Lua.workspace.library`. The install's own `.vscode` (its `mcp.json`) is still copied alongside. Change engine version leaves the file alone.
+
 **Blank template** (`WriteBlankContent`). Writes fresh config files rather than copying the install's, so no sample modules, fonts, input bindings or surface types come along. From the install it copies only:
 
 - `graphics/game_icon.png`: the engine always loads a window icon from here and logs a warning if it's missing;
