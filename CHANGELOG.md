@@ -2,6 +2,15 @@
 
 Newest first. Downloads are on the [releases page](https://github.com/Zacoriot/detis-launcher/releases).
 
+## 1.4.0 (2026-12-08)
+
+### External tools
+- The launcher detects your code, image and audio editors: VS Code, Cursor, VSCodium, Windsurf, Zed, Sublime Text and Notepad++; Photoshop, Affinity Photo, Krita, GIMP, Paint.NET, Aseprite and Paint; Audacity, Tenacity, Audition, ocenaudio and REAPER.
+- New projects get them as the Detis editor's script, texture and audio editors. If the game title already has saved editor settings, only empty entries are filled.
+- **Settings › External tools**: see, browse, clear or re-detect each tool.
+- **Set external tools…** in the project menu applies them to an existing project.
+- Change engine version keeps the project's external tools.
+
 ## 1.3.0 (2026-12-07)
 
 ### Projects

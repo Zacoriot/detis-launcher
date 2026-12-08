@@ -51,6 +51,7 @@ public partial class MainWindow : Window
         RefreshEngines();
         EnginesRootBox.Text = _settings.EnginesRoot;
         ProjectsDirBox.Text = _settings.DefaultProjectsDir;
+        ShowTools();
         EnginesRootRun.Text = _settings.EnginesRoot;
         FooterText.Text = _engines.Count == 0
             ? "No engine versions found"
@@ -236,7 +237,7 @@ public partial class MainWindow : Window
     {
         var p = Selected;
         if (p == null) { ProjectMenu.IsOpen = false; return; }
-        foreach (var mi in new[] { MiOpen, MiRun, MiExplore, MiRename, MiDuplicate, MiEngine, MiDelete })
+        foreach (var mi in new[] { MiOpen, MiRun, MiExplore, MiRename, MiDuplicate, MiEngine, MiTools, MiDelete })
             mi.Visibility = p.Missing ? Visibility.Collapsed : Visibility.Visible;
         MiLocate.Visibility = p.Missing ? Visibility.Visible : Visibility.Collapsed;
         // Context menu opened via right-click resets placement; restore defaults next time.
@@ -354,6 +355,78 @@ public partial class MainWindow : Window
     // ------------------------------------------------------------------ engines page
 
     void Rescan_Click(object sender, RoutedEventArgs e) => RefreshAll();
+
+    // ---------------------------------------------------------------- external tools
+
+    void ShowTools()
+    {
+        ToolScriptBox.Text = _settings.Tools.Script;
+        ToolTextureBox.Text = _settings.Tools.Texture;
+        ToolAudioBox.Text = _settings.Tools.Audio;
+    }
+
+    void SetTool(string kind, string path)
+    {
+        switch (kind)
+        {
+            case "Script": _settings.Tools.Script = path; break;
+            case "Texture": _settings.Tools.Texture = path; break;
+            default: _settings.Tools.Audio = path; break;
+        }
+        _settings.Save();
+        ShowTools();
+    }
+
+    void BrowseTool_Click(object sender, RoutedEventArgs e)
+    {
+        var kind = (string)((FrameworkElement)sender).Tag;
+        var dlg = new OpenFileDialog { Title = "Choose a program", Filter = "Programs (*.exe)|*.exe" };
+        var current = kind switch { "Script" => _settings.Tools.Script, "Texture" => _settings.Tools.Texture, _ => _settings.Tools.Audio };
+        if (current.Length > 0 && Directory.Exists(Path.GetDirectoryName(current))) dlg.InitialDirectory = Path.GetDirectoryName(current);
+        if (dlg.ShowDialog(this) == true) SetTool(kind, dlg.FileName);
+    }
+
+    void ClearTool_Click(object sender, RoutedEventArgs e) => SetTool((string)((FrameworkElement)sender).Tag, "");
+
+    void DetectTools_Click(object sender, RoutedEventArgs e)
+    {
+        var found = ToolDetector.DetectAll();
+        // Keep a manual choice where nothing was detected for that kind.
+        if (found.Script.Length > 0) _settings.Tools.Script = found.Script;
+        if (found.Texture.Length > 0) _settings.Tools.Texture = found.Texture;
+        if (found.Audio.Length > 0) _settings.Tools.Audio = found.Audio;
+        _settings.Save();
+        ShowTools();
+        var names = new[] { found.Script, found.Texture, found.Audio }.Where(p => p.Length > 0).Select(ToolDetector.Describe).ToList();
+        Theme.Info(this, names.Count > 0 ? "Found: " + string.Join(", ", names) + "." : "No known code, image or audio editors were found. Use Browse… to pick them.");
+    }
+
+    void MiTools_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } p) return;
+        var t = _settings.Tools;
+        if (t.Script.Length + t.Texture.Length + t.Audio.Length == 0)
+        {
+            Theme.Info(this, "No external tools are set. Choose them in Settings first.");
+            return;
+        }
+        if (ProjectService.IsRunning(p.Path))
+        {
+            Theme.Error(this, "Close the project in the engine first. The editor saves its settings on exit and would undo the change.");
+            return;
+        }
+        string Line(string label, string path) => path.Length > 0 ? $"\n{label}:  {path}" : "";
+        if (!Theme.Confirm(this, "Set external tools", $"Fill in {p.Name}'s editor settings with:\n" +
+                Line("Code editor", t.Script) + Line("Image editor", t.Texture) + Line("Audio editor", t.Audio) +
+                "\n\nThis replaces what's set in the Detis editor now. Tools left empty here are not changed.",
+                "Set tools")) return;
+        try
+        {
+            ProjectService.AssertIsProjectFolder(p.Path);
+            ProjectService.ApplyExternalTools(p.Path, ProjectService.GameTitle(p.Path, p.Name), t, overwrite: true);
+        }
+        catch (Exception ex) { Theme.Error(this, ex.Message); }
+    }
 
     void OpenEnginesFolder_Click(object sender, RoutedEventArgs e)
     {

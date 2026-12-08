@@ -12,6 +12,14 @@ public partial class NewProjectWindow : Window
     readonly List<(RadioButton rb, EngineInstall e)> _engineCards = new();
     int _step = 1;
 
+    string ToolsSummary()
+    {
+        var t = _settings.Tools;
+        var names = new[] { t.Script, t.Texture, t.Audio }
+            .Where(p => p.Length > 0).Select(ToolDetector.Describe).ToList();
+        return "External tools:  " + (names.Count > 0 ? string.Join(", ", names) : "none (set them in Settings)");
+    }
+
     public string? CreatedPath { get; private set; }
     public bool OpenAfterCreate { get; private set; }
 
@@ -109,7 +117,7 @@ public partial class NewProjectWindow : Window
                     ProjectTemplate.Blank => $"Template:  Blank (empty), starting in content/worlds/{scene}.world",
                     ProjectTemplate.Minimal => $"Template:  Minimal, starting in content/worlds/{scene}.world",
                     _ => "Template:  Full sample content",
-                });
+                }) + "\n" + ToolsSummary();
         }
         else if (SummaryText != null) SummaryText.Text = "—";
         if (_step == 2) NextBtn.IsEnabled = err == null;
@@ -146,7 +154,7 @@ public partial class NewProjectWindow : Window
             Directory.CreateDirectory(location);
             var progress = new Progress<string>(s => WorkingText.Text = s);
             CreatedPath = await ProjectService.CreateAsync(name, location, engine,
-                SelectedTemplate, SceneBox.Text, progress);
+                SelectedTemplate, SceneBox.Text, progress, _settings.Tools);
             OpenAfterCreate = OpenAfter.IsChecked == true;
             _settings.LastEngineVersion = engine.Version;
             _settings.DefaultProjectsDir = location;

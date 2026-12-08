@@ -10,7 +10,7 @@
     <RootNamespace>DetisLauncher</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>Detis Launcher</Product>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Authors>Isaac Brooks</Authors>
     <Copyright>Copyright (c) 2026 Isaac Brooks. MIT License.</Copyright>
     <RepositoryUrl>https://github.com/Zacoriot/detis-launcher</RepositoryUrl>

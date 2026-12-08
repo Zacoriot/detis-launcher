@@ -172,7 +172,7 @@ public static class ProjectService
     }
 
     public static async Task<string> CreateAsync(string name, string parentDir, EngineInstall engine,
-        ProjectTemplate template, string sceneName, IProgress<string>? progress = null)
+        ProjectTemplate template, string sceneName, IProgress<string>? progress = null, ExternalTools? tools = null)
     {
         var folder = System.IO.Path.GetFullPath(System.IO.Path.Combine(parentDir, SafeFolderName(name)));
         if (CheckNewProjectFolder(folder) is { } problem) throw new InvalidOperationException(problem);
@@ -226,6 +226,7 @@ public static class ProjectService
                     StartScene = template == ProjectTemplate.DemoContent ? "" : $"content/worlds/{scene}.world",
                     CreatedUtc = DateTime.UtcNow,
                 });
+                if (tools != null) ApplyExternalTools(folder, name.Trim(), tools, overwrite: false);
             });
         }
         catch
@@ -402,6 +403,21 @@ public static class ProjectService
     }
 
     /// <summary>Sets key=value inside [section], adding either if absent.</summary>
+    public static string? IniGet(string path, string section, string key)
+    {
+        if (!File.Exists(path)) return null;
+        bool inSection = false;
+        foreach (var raw in File.ReadAllText(path).Replace("\r", "").Split('\n'))
+        {
+            var t = raw.Trim();
+            if (t.StartsWith('[')) { inSection = t.Equals($"[{section}]", StringComparison.OrdinalIgnoreCase); continue; }
+            var eq = t.IndexOf('=');
+            if (inSection && eq > 0 && t[..eq].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
+                return t[(eq + 1)..].Trim();
+        }
+        return null;
+    }
+
     public static void IniSet(string path, string section, string key, string value)
     {
         // Shipped inis use \r\r\n endings; normalise so they don't turn into blank lines.
@@ -435,6 +451,60 @@ public static class ProjectService
             if (!done) lines.Insert(insertAt, $"{key} = {value}");
         }
         File.WriteAllLines(path, lines, new UTF8Encoding(false));
+    }
+
+    // ------------------------------------------------------------------ external tools
+
+    const string ToolsSection = "external_tools";
+
+    static (string Key, string Value)[] ToolKeys(ExternalTools t) => new[]
+    {
+        ("script_editor_path", t.Script),
+        ("texture_editor_path", t.Texture),
+        ("audio_editor_path", t.Audio),
+    };
+
+    static string EditorDefaultsIni(string projectPath) =>
+        System.IO.Path.Combine(projectPath, "engine", "config", "default_editor.ini");
+
+    /// <summary>The game title, which names the engine's per-game settings folder.</summary>
+    public static string GameTitle(string projectPath, string fallback) =>
+        IniGet(System.IO.Path.Combine(projectPath, "content", "config", "default_game.ini"), "Core", "title") is { Length: > 0 } t
+            ? t : fallback;
+
+    /// <summary>Documents\My Games\&lt;title&gt;\engine\user_editor.ini: the editor's saved settings, which win over the defaults.</summary>
+    public static string UserEditorIni(string title) => System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", title, "engine", "user_editor.ini");
+
+    public static ExternalTools ReadExternalTools(string projectPath)
+    {
+        var ini = EditorDefaultsIni(projectPath);
+        return new ExternalTools
+        {
+            Script = IniGet(ini, ToolsSection, "script_editor_path") ?? "",
+            Texture = IniGet(ini, ToolsSection, "texture_editor_path") ?? "",
+            Audio = IniGet(ini, ToolsSection, "audio_editor_path") ?? "",
+        };
+    }
+
+    /// <summary>
+    /// Fills the editor's External tools. Writes the project's engine\config\default_editor.ini,
+    /// which the editor uses until it saves its own user_editor.ini for the game title. If that
+    /// file already exists (the title was used before), it's updated too: only empty entries,
+    /// unless <paramref name="overwrite"/>. Empty tools are skipped, never written over a value.
+    /// </summary>
+    public static void ApplyExternalTools(string projectPath, string title, ExternalTools tools, bool overwrite)
+    {
+        var defaults = EditorDefaultsIni(projectPath);
+        if (File.Exists(defaults))
+            foreach (var (key, value) in ToolKeys(tools))
+                if (value.Length > 0) IniSet(defaults, ToolsSection, key, value);
+
+        var user = UserEditorIni(title);
+        if (File.Exists(user))
+            foreach (var (key, value) in ToolKeys(tools))
+                if (value.Length > 0 && (overwrite || string.IsNullOrEmpty(IniGet(user, ToolsSection, key))))
+                    IniSet(user, ToolsSection, key, value);
     }
 
     // ------------------------------------------------------------------ manage
@@ -488,7 +558,13 @@ public static class ProjectService
     {
         AssertIsProjectFolder(p.Path);
         if (Settings.SamePath(engine.Path, p.Path)) throw new InvalidOperationException("A project can't be its own engine source.");
+        // engine\config\default_editor.ini gets replaced: carry the project's external tools over.
+        var tools = ReadExternalTools(p.Path);
         CopyEngineFiles(engine.Path, p.Path);
+        var defaults = EditorDefaultsIni(p.Path);
+        if (File.Exists(defaults))
+            foreach (var (key, value) in ToolKeys(tools))
+                if (value.Length > 0) IniSet(defaults, ToolsSection, key, value);
         p.Info.EngineVersion = engine.Version;
         SaveInfo(p.Path, p.Info);
     });

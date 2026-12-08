@@ -24,7 +24,8 @@
   | **Full sample** | The engine's complete `content` folder, demo game included. | ~340 MB |
 
   Sizes include the project's own copy of the engine (~24 MB). Details: [choosing a template](docs/USER_GUIDE.md#creating-a-project).
-- **Project management.** Open in the editor, run the game without the editor, show in Explorer, rename, duplicate, change engine version, remove from list, delete (to the Recycle Bin), and locate a project that moved.
+- **External tools filled in.** The launcher finds your code, image and audio editors (VS Code, Cursor, Sublime, Notepad++, Photoshop, Krita, GIMP, Paint.NET, Audacity, Audition, REAPER and others) and sets them as the Detis editor's script, texture and audio editors in every new project. You can change them in Settings. Details: [External tools](docs/USER_GUIDE.md#external-tools).
+- **Project management.** Open in the editor, run the game without the editor, show in Explorer, rename, duplicate, change engine version, set external tools, remove from list, delete (to the Recycle Bin), and locate a project that moved.
 - **Windows Search.** On every start the launcher makes sure it has a Start menu entry, so typing **"Detis"** in Windows Search finds it. A desktop shortcut is one click away in Settings.
 - **Works on any machine.** Nothing is hard-coded to a drive or user. See [Moving between computers](docs/USER_GUIDE.md#moving-between-computers).
 

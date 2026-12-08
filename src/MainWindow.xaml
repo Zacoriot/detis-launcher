@@ -100,6 +100,7 @@
               <MenuItem x:Name="MiRename" Header="Rename…" Click="MiRename_Click"/>
               <MenuItem x:Name="MiDuplicate" Header="Duplicate…" Click="MiDuplicate_Click"/>
               <MenuItem x:Name="MiEngine" Header="Change engine version…" Click="MiEngine_Click"/>
+              <MenuItem x:Name="MiTools" Header="Set external tools…" Click="MiTools_Click"/>
               <Separator/>
               <MenuItem x:Name="MiLocate" Header="Locate moved project…" Click="MiLocate_Click"/>
               <MenuItem x:Name="MiRemove" Header="Remove from list" Click="MiRemove_Click"/>
@@ -190,6 +191,31 @@
           <Button DockPanel.Dock="Right" Content="Browse…" Margin="8,0,0,0" Click="BrowseProjectsDir_Click"/>
           <TextBox x:Name="ProjectsDirBox" IsReadOnly="True"/>
         </DockPanel>
+
+        <TextBlock Text="EXTERNAL TOOLS" Style="{StaticResource Label}"/>
+        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Text="Detected from the programs installed on this PC. New projects get these as the Detis editor's script, texture and audio editors (Engine settings › External tools). Use Set external tools in a project's ••• menu to apply them to an existing project."/>
+        <Grid Margin="0,0,0,4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+          <TextBlock Grid.Row="0" Text="Code editor" VerticalAlignment="Center" Margin="0,0,12,8"/>
+          <TextBox Grid.Row="0" Grid.Column="1" x:Name="ToolScriptBox" IsReadOnly="True" Margin="0,0,0,8"/>
+          <Button Grid.Row="0" Grid.Column="2" Content="Browse…" Tag="Script" Click="BrowseTool_Click" Margin="8,0,0,8"/>
+          <Button Grid.Row="0" Grid.Column="3" Content="Clear" Tag="Script" Click="ClearTool_Click" Margin="8,0,0,8"/>
+          <TextBlock Grid.Row="1" Text="Image editor" VerticalAlignment="Center" Margin="0,0,12,8"/>
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="ToolTextureBox" IsReadOnly="True" Margin="0,0,0,8"/>
+          <Button Grid.Row="1" Grid.Column="2" Content="Browse…" Tag="Texture" Click="BrowseTool_Click" Margin="8,0,0,8"/>
+          <Button Grid.Row="1" Grid.Column="3" Content="Clear" Tag="Texture" Click="ClearTool_Click" Margin="8,0,0,8"/>
+          <TextBlock Grid.Row="2" Text="Audio editor" VerticalAlignment="Center" Margin="0,0,12,8"/>
+          <TextBox Grid.Row="2" Grid.Column="1" x:Name="ToolAudioBox" IsReadOnly="True" Margin="0,0,0,8"/>
+          <Button Grid.Row="2" Grid.Column="2" Content="Browse…" Tag="Audio" Click="BrowseTool_Click" Margin="8,0,0,8"/>
+          <Button Grid.Row="2" Grid.Column="3" Content="Clear" Tag="Audio" Click="ClearTool_Click" Margin="8,0,0,8"/>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+          <Button Content="Detect again" Click="DetectTools_Click"/>
+        </StackPanel>
 
         <TextBlock Text="SHORTCUTS" Style="{StaticResource Label}"/>
         <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"

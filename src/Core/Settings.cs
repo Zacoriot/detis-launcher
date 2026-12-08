@@ -16,6 +16,10 @@ public sealed class Settings
     public string LastEngineVersion { get; set; } = "";
     /// <summary>Project folders, relative to the launcher exe when on the same drive.</summary>
     public List<string> Projects { get; set; } = new();
+    /// <summary>Code, image and audio editors filled into new projects' Detis "External tools".</summary>
+    public ExternalTools Tools { get; set; } = new();
+    /// <summary>True once the first automatic detection has run; after that only missing tools are re-detected.</summary>
+    public bool ToolsDetected { get; set; }
 
     static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
 
@@ -52,6 +56,9 @@ public sealed class Settings
             s.DefaultProjectsDir = DefaultProjectsFallback;
 
         s.Projects = s.Projects.Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+        s.Tools ??= new ExternalTools();
+        if (s.RefreshTools())
+            try { s.Save(); } catch { }
         return s;
     }
 
@@ -59,6 +66,30 @@ public sealed class Settings
     {
         Directory.CreateDirectory(Dir);
         File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOpts));
+    }
+
+    /// <summary>
+    /// Fills the external tools: all of them on first run, afterwards only ones whose saved
+    /// exe no longer exists (uninstalled, or settings carried to another PC). A tool the
+    /// user cleared stays empty. Returns true if anything changed.
+    /// </summary>
+    public bool RefreshTools()
+    {
+        bool changed = false;
+        string Fix(string current, ToolKind kind)
+        {
+            bool needs = !ToolsDetected ? string.IsNullOrWhiteSpace(current)
+                                        : !string.IsNullOrWhiteSpace(current) && !File.Exists(current);
+            if (!needs) return current;
+            var found = ToolDetector.Detect(kind)?.Path ?? "";
+            if (found != current) changed = true;
+            return found;
+        }
+        Tools.Script = Fix(Tools.Script, ToolKind.Script);
+        Tools.Texture = Fix(Tools.Texture, ToolKind.Texture);
+        Tools.Audio = Fix(Tools.Audio, ToolKind.Audio);
+        if (!ToolsDetected) { ToolsDetected = true; changed = true; }
+        return changed;
     }
 
     // ---------------------------------------------------------------- project paths

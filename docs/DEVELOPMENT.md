@@ -19,7 +19,8 @@ src/
 │  ├─ Settings.cs           settings.json, engines-folder detection, portable project paths
 │  ├─ EngineService.cs      Engine scan, version parsing and comparison
 │  ├─ ProjectService.cs     Create / import / rename / duplicate / switch engine / delete, safety checks
-│  └─ ShortcutService.cs    Start menu and desktop .lnk via WScript.Shell
+│  ├─ ShortcutService.cs    Start menu and desktop .lnk via WScript.Shell
+│  └─ ToolDetector.cs       Finds installed code, image and audio editors
 ├─ app.ico
 ├─ make_icon.py             Draws app.ico and docs/images/icon.png (pure Python)
 └─ publish.ps1              Builds DetisLauncher.exe into the repo root
@@ -34,6 +35,10 @@ src/
 **Per-project engine copy.** Junctions or a shared install would break the relative-path layout and the per-project version pin, so projects get real copies of `bin` and `engine`. Switching versions overwrites those two folders and skips `bin\log.txt` and `engine\config\imgui.ini`.
 
 **VS Code settings** (`WriteVsCodeSettings`). Every template writes `.vscode\settings.json` after the engine files are copied, adding `engine/stubs` and `content/stubs` to `Lua.workspace.library`. The install's own `.vscode` (its `mcp.json`) is still copied alongside. Change engine version leaves the file alone.
+
+**External tools** (`ToolDetector`, `ProjectService.ApplyExternalTools`). Each kind has a preference-ordered list of `Candidate`s: display-name regex for the registry uninstall entries (both hives, both registry views), exe names, and known install paths (`%VARS%` plus one `*` folder wildcard). Lookup order per candidate: uninstall entry (`DisplayIcon` exe, or `InstallLocation` and its `bin`), App Paths, `PATH` (and its parent, for VS Code-style `bin\code.cmd`), known paths. Versioned `Program Files\WindowsApps` paths are skipped; Store apps use their alias under `%LOCALAPPDATA%\Microsoft\WindowsApps`. Detection takes ~50 ms.
+
+Detis reads `[external_tools]` from `engine\config\default_editor.ini` until it writes `Documents\My Games\<title>\engine\user_editor.ini`, which then wins (checked on 1.0.0-beta7: defaults were copied into the user file on first editor exit). So creation writes the defaults file and fills only empty keys in an existing user file; the menu action overwrites both. `SwitchEngineAsync` reads the tools before `CopyEngineFiles` and writes them back. To add a program, add a `Candidate` to the right list.
 
 **Blank template** (`WriteBlankContent`). Writes fresh config files rather than copying the install's, so no sample modules, fonts, input bindings or surface types come along. From the install it copies only:
 
